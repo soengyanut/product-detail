@@ -1,34 +1,48 @@
-"use client";
-import { useEffect, useState } from "react";
-import { productType } from "@/lib/product";
-import ProductCardComponent from "@/components/product/product-card";
 
-type productData = productType[];
-// base url
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-export default function ProductPage() {
-  const [products, setProduct] = useState<productData>();
-  // useEffect
-  useEffect(() => {
-    async function getData() {
-      const response = await fetch(`${BASE_URL}/api/v1/products`);
-      const data = await response.json();
-      setProduct(data);
+// import ProductCardComponent from "@/components/product/ProductCardComponent";
+import { type Product } from "@/lib/product";
+
+
+export default async function ProductPage() {
+
+  const res = await fetch(
+    "https://api.escuelajs.co/api/v1/products",
+    {
+      cache: "no-store"
     }
-    getData();
-  }, []);
-  console.log("data : ", products);
-
-  return (
-    <div className="grid grid-cols-5 gap-5">
-      {products?.map((product) => (
-        <ProductCardComponent
-          key={product.id}
-          id={product.id}
-          title={product.title}
-          description={product.description}
-        />
-      ))}
-    </div>
   );
+  if (!res.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  const products: Product[] = await res.json();
+  // return (
+  //   <div className="
+  //     grid 
+  //     grid-cols-1 
+  //     md:grid-cols-4 
+  //     gap-6 
+  //     p-6
+  //   ">
+
+  //     {products.map((product) => (
+  //       // <ProductCardComponent
+  //       //   key={product.id}
+  //       //   id={product.id}
+  //       //   title={product.title}
+  //       //   price={product.price}
+  //       // />
+  //       <h1>{product.title}</h1>
+  //     ))}
+
+  //   </div>
+  // );
+
+
+  return(<>
+      {products.map(p => (
+        <h1>{p.title}</h1>
+      ))}
+  
+  </>)
 }
